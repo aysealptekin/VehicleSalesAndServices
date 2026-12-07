@@ -87,7 +87,7 @@ CREATE TABLE DeletedCustomerRecords
     Email       NVARCHAR(100)  NULL,
     City        NVARCHAR(50)   NULL,
     DeletedAt   DATETIME       NOT NULL CONSTRAINT DF_DeletedCustomerRecords_DeletedAt DEFAULT GETDATE(),
-    DeletedBy   NVARCHAR(128)  NOT NULL CONSTRAINT DF_DeletedCustomerRecords_DeletedBy DEFAULT SUSER_SNAME(),
+    DeletedBy   NVARCHAR(128)  NULL     CONSTRAINT DF_DeletedCustomerRecords_DeletedBy DEFAULT SUSER_SNAME(),
 
     CONSTRAINT PK_DeletedCustomerRecords PRIMARY KEY (LogID)
 );
