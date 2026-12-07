@@ -1,0 +1,81 @@
+﻿/* =====================================================================
+   MODULE : Sales (Customers + Sales)
+   FILE   : Database/data/sales.sql
+   CONTENT: 20 customers + 10 sales (sample data)
+   DEPENDS: Vehicles  (VehicleID 1..10 must exist, Kişi 1 data)
+            Employees (EmployeeID 1..3 = Sales staff, Kişi 3 data)
+   NOTE   : Run Database/triggers/sales.sql BEFORE the SALES part,
+            otherwise trg_Sales_Insert does not mark vehicles as 'Sold'.
+            Dates are written as 'YYYYMMDD' because that format is read
+            the same way in every SQL Server language setting.
+   ===================================================================== */
+
+USE AracSatisServis;
+GO
+
+
+/* ---------------------------------------------------------------------
+   CUSTOMERS (20 rows)
+   IF NOT EXISTS: running the file twice does not create duplicates.
+   N'...' prefix keeps Turkish characters (ş, ğ, ı, ö, ü, ç).
+   --------------------------------------------------------------------- */
+IF NOT EXISTS (SELECT 1 FROM Customers)
+BEGIN
+    INSERT INTO Customers (FirstName, LastName, Phone, Email, City, Address)
+    VALUES
+        (N'Ali',     N'Yıldız',   N'05321000001', N'ali.yildiz@example.com',     N'İstanbul', N'Kadıköy, Moda Cad. No:12'),
+        (N'Zeynep',  N'Şahin',    N'05321000002', N'zeynep.sahin@example.com',   N'Ankara',   N'Çankaya, Tunalı Hilmi Cad. No:45'),
+        (N'Mustafa', N'Öztürk',   N'05321000003', N'mustafa.ozturk@example.com', N'İzmir',    N'Karşıyaka, Cemal Gürsel Cad. No:8'),
+        (N'Fatma',   N'Koç',      N'05321000004', N'fatma.koc@example.com',      N'Bursa',    N'Nilüfer, FSM Bulvarı No:21'),
+        (N'Emre',    N'Aksoy',    N'05321000005', N'emre.aksoy@example.com',     N'Antalya',  N'Muratpaşa, Işıklar Cad. No:3'),
+        (N'Selin',   N'Güneş',    N'05321000006', N'selin.gunes@example.com',    N'İstanbul', N'Beşiktaş, Barbaros Bulvarı No:60'),
+        (N'Hakan',   N'Polat',    N'05321000007', N'hakan.polat@example.com',    N'Konya',    N'Selçuklu, Yeni İstanbul Cad. No:14'),
+        (N'Merve',   N'Erdoğan',  N'05321000008', N'merve.erdogan@example.com',  N'Ankara',   N'Keçiören, Kızlarpınarı Cad. No:30'),
+        (N'Oğuz',    N'Kılıç',    N'05321000009', N'oguz.kilic@example.com',     N'Eskişehir',N'Tepebaşı, İsmet İnönü Cad. No:5'),
+        (N'Gizem',   N'Turan',    N'05321000010', N'gizem.turan@example.com',    N'İzmir',    N'Bornova, Ankara Cad. No:77'),
+        (N'Serkan',  N'Doğan',    N'05321000011', N'serkan.dogan@example.com',   N'Kocaeli',  N'İzmit, Hürriyet Cad. No:19'),
+        (N'Büşra',   N'Çetin',    N'05321000012', N'busra.cetin@example.com',    N'İstanbul', N'Üsküdar, Bağlarbaşı Cad. No:2'),
+        (N'Kemal',   N'Yavuz',    N'05321000013', N'kemal.yavuz@example.com',    N'Adana',    N'Seyhan, Atatürk Cad. No:41'),
+        (N'Ece',     N'Bulut',    N'05321000014', N'ece.bulut@example.com',      N'Muğla',    N'Bodrum, Neyzen Tevfik Cad. No:9'),
+        (N'Tolga',   N'Kurt',     N'05321000015', N'tolga.kurt@example.com',     N'Kayseri',  N'Melikgazi, Sivas Cad. No:16'),
+        (N'İrem',    N'Ateş',     N'05321000016', N'irem.ates@example.com',      N'Ankara',   N'Yenimahalle, İvedik Cad. No:88'),
+        (N'Burak',   N'Özdemir',  N'05321000017', N'burak.ozdemir@example.com',  N'Samsun',   N'Atakum, Cumhuriyet Cad. No:23'),
+        (N'Deniz',   N'Kaplan',   N'05321000018', N'deniz.kaplan@example.com',   N'Trabzon',  N'Ortahisar, Uzun Sok. No:7'),
+        (N'Ceren',   N'Aslan',    N'05321000019', N'ceren.aslan@example.com',    N'İstanbul', N'Şişli, Halaskargazi Cad. No:110'),
+        (N'Volkan',  N'Işık',     N'05321000020', N'volkan.isik@example.com',    N'Gaziantep',N'Şehitkamil, İpekyolu Cad. No:4');
+END;
+GO
+
+
+/* ---------------------------------------------------------------------
+   SALES (10 rows)
+   Vehicles 1..10 are sold; vehicles 11..20 stay 'InStock'.
+   Customer 3 bought two cars (1:N relationship example).
+   Customers 4, 7, 10, 13..20 have no sales: useful for the LEFT JOIN
+   report and for the delete/archive test.
+   EmployeeID 1..3 are the Sales staff in Kişi 3's data.
+   --------------------------------------------------------------------- */
+IF NOT EXISTS (SELECT 1 FROM Sales)
+BEGIN
+    IF (SELECT COUNT(*) FROM Vehicles  WHERE VehicleID  BETWEEN 1 AND 10) < 10
+    OR (SELECT COUNT(*) FROM Employees WHERE EmployeeID BETWEEN 1 AND 3)  < 3
+    BEGIN
+        PRINT N'Sales data skipped: vehicle or employee data is missing. Run their data files first.';
+    END
+    ELSE
+    BEGIN
+        INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SaleDate, SalePrice, PaymentType)
+        VALUES
+            ( 1,  1, 1, '20260115', 1150000.00, N'Cash'),
+            ( 2,  2, 2, '20260203', 1890000.00, N'Loan'),
+            ( 3,  3, 3, '20260220',  975000.00, N'CreditCard'),
+            ( 3,  4, 1, '20260312', 2350000.00, N'Loan'),
+            ( 5,  5, 2, '20260408', 1420000.00, N'Cash'),
+            ( 6,  6, 3, '20260519', 1760000.00, N'Loan'),
+            ( 8,  7, 1, '20260611',  890000.00, N'CreditCard'),
+            ( 9,  8, 2, '20260725', 2980000.00, N'Loan'),
+            (11,  9, 1, '20260914', 1325000.00, N'Cash'),
+            (12, 10, 3, '20261102', 1640000.00, N'CreditCard');
+    END
+END;
+GO
