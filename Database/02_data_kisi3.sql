@@ -1,5 +1,4 @@
-
-USE AracSatisServis;
+USE VehicleSalesAndServices;
 GO
 
 -- ==========================================
