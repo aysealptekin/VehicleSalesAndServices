@@ -6,7 +6,7 @@
    DEPENDS : Vehicles, Employees, ServiceRecords tables
    ===================================================================== */
 
-USE AracSatisServis;
+USE VehicleSalesAndServices;
 GO
 
 
@@ -33,7 +33,7 @@ BEGIN
         WHERE e.Position <> 'Sales'
     )
     BEGIN
-        RAISERROR(N'Satışı sadece satış personeli (Sales) yapabilir.', 16, 1);
+        RAISERROR(N'Only Sales staff can make a sale.', 16, 1);
         ROLLBACK TRANSACTION;
         RETURN;
     END;
@@ -72,7 +72,7 @@ BEGIN
         JOIN Sales AS s ON s.CustomerID = d.CustomerID
     )
     BEGIN
-        RAISERROR(N'Satışı olan müşteri silinemez.', 16, 1);
+        RAISERROR(N'A customer with a sale cannot be deleted.', 16, 1);
         RETURN;
     END;
 
@@ -83,7 +83,7 @@ BEGIN
         JOIN ServiceRecords AS sr ON sr.CustomerID = d.CustomerID
     )
     BEGIN
-        RAISERROR(N'Servis kaydı olan müşteri silinemez.', 16, 1);
+        RAISERROR(N'A customer with a service record cannot be deleted.', 16, 1);
         RETURN;
     END;
 

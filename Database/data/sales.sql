@@ -2,15 +2,15 @@
    MODULE : Sales (Customers + Sales)
    FILE   : Database/data/sales.sql
    CONTENT: 20 customers + 10 sales (sample data)
-   DEPENDS: Vehicles  (VehicleID 1..10 must exist, Kişi 1 data)
-            Employees (EmployeeID 1..3 = Sales staff, Kişi 3 data)
+   DEPENDS: Vehicles  (VehicleID 1..10 must exist, Person 1 data)
+            Employees (EmployeeID 1..3 = Sales staff, Person 3 data)
    NOTE   : Run Database/triggers/sales.sql BEFORE the SALES part,
             otherwise trg_Sales_Insert does not mark vehicles as 'Sold'.
             Dates are written as 'YYYYMMDD' because that format is read
             the same way in every SQL Server language setting.
    ===================================================================== */
 
-USE AracSatisServis;
+USE VehicleSalesAndServices;
 GO
 
 
@@ -53,7 +53,9 @@ GO
    Customer 3 bought two cars (1:N relationship example).
    Customers 4, 7, 10, 13..20 have no sales: useful for the LEFT JOIN
    report and for the delete/archive test.
-   EmployeeID 1..3 are the Sales staff in Kişi 3's data.
+   EmployeeID 1..3 are the Sales staff in Person 3's data.
+   SalePrice is equal to or a little below the vehicle's ListPrice
+   in Person 1's data (a small discount), never above it.
    --------------------------------------------------------------------- */
 IF NOT EXISTS (SELECT 1 FROM Sales)
 BEGIN
@@ -66,16 +68,16 @@ BEGIN
     BEGIN
         INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SaleDate, SalePrice, PaymentType)
         VALUES
-            ( 1,  1, 1, '20260115', 1150000.00, N'Cash'),
-            ( 2,  2, 2, '20260203', 1890000.00, N'Loan'),
-            ( 3,  3, 3, '20260220',  975000.00, N'CreditCard'),
-            ( 3,  4, 1, '20260312', 2350000.00, N'Loan'),
-            ( 5,  5, 2, '20260408', 1420000.00, N'Cash'),
-            ( 6,  6, 3, '20260519', 1760000.00, N'Loan'),
-            ( 8,  7, 1, '20260611',  890000.00, N'CreditCard'),
-            ( 9,  8, 2, '20260725', 2980000.00, N'Loan'),
-            (11,  9, 1, '20260914', 1325000.00, N'Cash'),
-            (12, 10, 3, '20261102', 1640000.00, N'CreditCard');
+            ( 1,  1, 1, '20260115', 1150000.00, N'Cash'),        -- Corolla       (list 1,150,000)
+            ( 2,  2, 2, '20260203',  850000.00, N'Loan'),        -- Yaris         (list   870,000)
+            ( 3,  3, 3, '20260220', 1450000.00, N'CreditCard'),  -- C-HR          (list 1,480,000)
+            ( 3,  4, 1, '20260312', 2000000.00, N'Loan'),        -- RAV4          (list 2,050,000)
+            ( 5,  5, 2, '20260408', 1390000.00, N'Cash'),        -- Corolla Cross (list 1,390,000)
+            ( 6,  6, 3, '20260519', 1300000.00, N'Loan'),        -- Golf          (list 1,320,000)
+            ( 8,  7, 1, '20260611', 1720000.00, N'CreditCard'),  -- Passat        (list 1,750,000)
+            ( 9,  8, 2, '20260725', 2150000.00, N'Loan'),        -- Tiguan        (list 2,200,000)
+            (11,  9, 1, '20260914',  920000.00, N'Cash'),        -- Clio          (list   920,000)
+            (12, 10, 3, '20261102', 1150000.00, N'CreditCard');  -- Megane        (list 1,180,000)
     END
 END;
 GO

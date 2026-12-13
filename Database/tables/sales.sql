@@ -2,14 +2,17 @@
    MODULE : Sales (Customers + Sales)
    FILE   : Database/tables/sales.sql
    TABLES : Customers, Sales, DeletedCustomerRecords
-   DEPENDS: Vehicles  (Database/tables/vehicles.sql)
-            Employees (Database/tables/service.sql)
+   DEPENDS: Vehicles  (Database/tables/vehicles.sql,     Person 1)
+            Employees (Database/tables/kisi3_tables.sql, Person 3)
    NOTE   : Sales has foreign keys to Vehicles and Employees, so this
-            file must run AFTER those tables exist. 01_schema.sql runs
-            all table files in the correct order.
+            file must run AFTER those tables exist.
+            The same tables are also in Database/tables/All_tables.sql
+            (Person 4). Every CREATE here is guarded with
+            IF OBJECT_ID(...) IS NULL / IF NOT EXISTS, so running this
+            file after All_tables.sql (or twice) gives no error.
    ===================================================================== */
 
-USE AracSatisServis;
+USE VehicleSalesAndServices;
 GO
 
 
@@ -17,7 +20,9 @@ GO
    CUSTOMERS
    One row per customer who buys a vehicle or brings one to service.
    IsActive lets us hide a customer without deleting the row.
+   OBJECT_ID returns NULL when the table does not exist yet.
    --------------------------------------------------------------------- */
+IF OBJECT_ID(N'dbo.Customers', N'U') IS NULL
 CREATE TABLE Customers
 (
     CustomerID  INT            IDENTITY(1,1) NOT NULL,
@@ -41,6 +46,7 @@ GO
    UNIQUE on VehicleID: a vehicle can be sold only once.
    SalePrice may differ from Vehicles.ListPrice (discount, bargaining).
    --------------------------------------------------------------------- */
+IF OBJECT_ID(N'dbo.Sales', N'U') IS NULL
 CREATE TABLE Sales
 (
     SaleID       INT            IDENTITY(1,1) NOT NULL,
@@ -77,6 +83,7 @@ GO
    DeletedBy is NVARCHAR(128) because SUSER_SNAME() can return up to
    128 characters; a shorter column could make the delete fail.
    --------------------------------------------------------------------- */
+IF OBJECT_ID(N'dbo.DeletedCustomerRecords', N'U') IS NULL
 CREATE TABLE DeletedCustomerRecords
 (
     LogID       INT            IDENTITY(1,1) NOT NULL,
@@ -99,6 +106,9 @@ GO
    Speeds up sp_SearchCustomer (search by last name / first name).
    LastName comes first because users usually search by last name.
    --------------------------------------------------------------------- */
+IF NOT EXISTS (SELECT 1 FROM sys.indexes
+               WHERE name = N'IX_Customers_LastName_FirstName'
+                 AND object_id = OBJECT_ID(N'dbo.Customers'))
 CREATE NONCLUSTERED INDEX IX_Customers_LastName_FirstName
     ON Customers (LastName, FirstName);
 GO

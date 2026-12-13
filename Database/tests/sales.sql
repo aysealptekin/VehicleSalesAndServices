@@ -11,7 +11,7 @@
             writes). A new transaction is needed for the next test.
    ===================================================================== */
 
-USE AracSatisServis;
+USE VehicleSalesAndServices;
 GO
 
 SET NOCOUNT ON;
@@ -30,7 +30,7 @@ DECLARE @FreeCustID INT = (SELECT TOP 1 c.CustomerID FROM Customers c
 /* ---------- TEST 1 + 2: new sale -> 'Sold'; same vehicle again -> UNIQUE error ---------- */
 BEGIN TRANSACTION;
 
-    PRINT N'TEST 1: Satış eklenince araç Sold olmalı (trg_Sales_Insert)';
+    PRINT N'TEST 1: A new sale should mark the vehicle as Sold (trg_Sales_Insert)';
     SELECT 'TEST 1 - BEFORE' AS Step, VehicleID, Model, Status FROM Vehicles WHERE VehicleID = @VehicleID;
 
     INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
@@ -38,14 +38,14 @@ BEGIN TRANSACTION;
 
     SELECT 'TEST 1 - AFTER'  AS Step, VehicleID, Model, Status FROM Vehicles WHERE VehicleID = @VehicleID;
 
-    PRINT N'TEST 2: Aynı araç tekrar satılamamalı (UQ_Sales_VehicleID)';
+    PRINT N'TEST 2: The same vehicle cannot be sold twice (UQ_Sales_VehicleID)';
     BEGIN TRY
         INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
         VALUES (@HasSaleID, @VehicleID, @SalesEmpID, 1000000.00, N'Cash');
-        PRINT N'   BAŞARISIZ: ikinci satış kabul edildi!';
+        PRINT N'   FAILED: the second sale was accepted!';
     END TRY
     BEGIN CATCH
-        PRINT N'   BAŞARILI, beklenen hata: ' + ERROR_MESSAGE();
+        PRINT N'   PASSED, expected error: ' + ERROR_MESSAGE();
     END CATCH;
 
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
@@ -54,13 +54,13 @@ IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 /* ---------- TEST 3: customer with a sale cannot be deleted (trg_Customers_Delete) ---------- */
 BEGIN TRANSACTION;
 
-    PRINT N'TEST 3: Satışı olan müşteri silinememeli';
+    PRINT N'TEST 3: A customer with a sale cannot be deleted';
     BEGIN TRY
         DELETE FROM Customers WHERE CustomerID = @HasSaleID;
-        PRINT N'   BAŞARISIZ: müşteri silindi!';
+        PRINT N'   FAILED: the customer was deleted!';
     END TRY
     BEGIN CATCH
-        PRINT N'   BAŞARILI, beklenen hata: ' + ERROR_MESSAGE();
+        PRINT N'   PASSED, expected error: ' + ERROR_MESSAGE();
     END CATCH;
 
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
@@ -72,7 +72,7 @@ FROM Customers WHERE CustomerID = @HasSaleID;
 /* ---------- TEST 4: customer without sale/service -> archived, then deleted ---------- */
 BEGIN TRANSACTION;
 
-    PRINT N'TEST 4: Satışsız müşteri silinince arşive düşmeli';
+    PRINT N'TEST 4: A deleted customer without sales should be archived';
     DELETE FROM Customers WHERE CustomerID = @FreeCustID;
 
     SELECT 'TEST 4 - rows left in Customers (expect 0)' AS Step, COUNT(*) AS RowsLeft
@@ -87,14 +87,14 @@ IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 /* ---------- TEST 5: technician cannot sell -> error + ROLLBACK ---------- */
 BEGIN TRANSACTION;
 
-    PRINT N'TEST 5: Teknisyen satış yapamamalı';
+    PRINT N'TEST 5: A technician cannot make a sale';
     BEGIN TRY
         INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
         VALUES (@FreeCustID, @VehicleID, @TechEmpID, 1000000.00, N'Cash');
-        PRINT N'   BAŞARISIZ: teknisyen satış yaptı!';
+        PRINT N'   FAILED: the technician made a sale!';
     END TRY
     BEGIN CATCH
-        PRINT N'   BAŞARILI, beklenen hata: ' + ERROR_MESSAGE();
+        PRINT N'   PASSED, expected error: ' + ERROR_MESSAGE();
     END CATCH;
 
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
@@ -104,11 +104,11 @@ FROM Vehicles WHERE VehicleID = @VehicleID;
 
 
 /* ---------- REPORTS (read only, no transaction needed) ---------- */
-PRINT N'RAPOR 2: sp_SearchCustomer (soyadında "Öz" geçenler)';
+PRINT N'REPORT 2: sp_SearchCustomer (last name contains "Öz")';
 EXEC sp_SearchCustomer @LastName = N'Öz';
 
-PRINT N'RAPOR 3: sp_MonthlySales 2026';
+PRINT N'REPORT 3: sp_MonthlySales 2026';
 EXEC sp_MonthlySales @Year = 2026;
 
-PRINT N'Bitti. Tüm test değişiklikleri geri alındı (ROLLBACK).';
+PRINT N'Done. All test changes were rolled back (ROLLBACK).';
 GO

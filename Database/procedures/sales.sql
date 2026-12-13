@@ -6,7 +6,7 @@
    DEPENDS   : Customers, Sales, Vehicles, Brands, Employees
    ===================================================================== */
 
-USE AracSatisServis;
+USE VehicleSalesAndServices;
 GO
 
 
