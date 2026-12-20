@@ -66,7 +66,9 @@ GO
 BEGIN TRAN;
     DECLARE @v INT = (SELECT TOP 1 v.VehicleID FROM dbo.Vehicles v
                       WHERE NOT EXISTS (SELECT 1 FROM dbo.Sales s WHERE s.VehicleID = v.VehicleID)
+                      AND NOT EXISTS (SELECT 1 FROM dbo.ServiceRecords r WHERE r.VehicleID = v.VehicleID)
                       ORDER BY v.VehicleID DESC);
+                      
 
     DELETE FROM dbo.Vehicles WHERE VehicleID = @v;
 
