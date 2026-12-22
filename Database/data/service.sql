@@ -6,9 +6,9 @@ GO
 -- 3 Sales + 3 Technicians
 -- ==========================================
 
-IF NOT EXISTS (SELECT 1 FROM Employees)
+IF NOT EXISTS (SELECT 1 FROM dbo.Employees)
 BEGIN
-    INSERT INTO Employees
+    INSERT INTO dbo.Employees
         (FirstName, LastName, Position, Phone)
     VALUES
         (N'Ahmet', N'Yilmaz', N'Sales', N'05551110001'),
@@ -26,9 +26,9 @@ GO
 -- 15 Spare Parts
 -- ==========================================
 
-IF NOT EXISTS (SELECT 1 FROM Parts)
+IF NOT EXISTS (SELECT 1 FROM dbo.Parts)
 BEGIN
-    INSERT INTO Parts
+    INSERT INTO dbo.Parts
         (PartName, UnitPrice, StockQty)
     VALUES
         (N'Engine Oil', 850.00, 30),
@@ -48,14 +48,3 @@ BEGIN
         (N'Thermostat', 950.00, 9);
 END;
 GO
-
-SELECT
-    DB_NAME() AS CurrentDatabase,
-    OBJECT_ID('dbo.Employees') AS EmployeesObject,
-    OBJECT_ID('dbo.Parts') AS PartsObject;
-
-    SELECT COUNT(*) AS EmployeeCount
-FROM Employees;
-
-SELECT COUNT(*) AS PartsCount
-FROM Parts;

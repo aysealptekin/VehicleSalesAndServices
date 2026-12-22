@@ -1,5 +1,5 @@
 /* ============================================================
-   test_kisi1.sql  -  Person 1 (Vehicle module) tests
+   tests/vehicles.sql  -  Person 1 (Vehicle module) tests
    Run each test block separately (select it, then F5).
    Every test is wrapped in BEGIN TRAN ... ROLLBACK, so your data is not changed.
    The tests pick an UNSOLD vehicle automatically, so they keep working
@@ -37,7 +37,7 @@ BEGIN TRAN;
               ORDER BY v.VehicleID);
 
     INSERT INTO dbo.Employees (FirstName, LastName, Position)
-    VALUES (N'Test', N'Employee', N'Manager');
+    VALUES (N'Test', N'Employee', N'Sales');   -- only Sales staff can sell (trg_Sales_Insert)
     SET @e = SCOPE_IDENTITY();
 
     INSERT INTO dbo.Customers (FirstName, LastName)

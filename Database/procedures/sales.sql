@@ -21,12 +21,12 @@ GO
      (their vehicle columns are NULL). INNER JOIN would hide them.
 
    Examples:
-     EXEC sp_SearchCustomer @LastName  = N'Öz';
-     EXEC sp_SearchCustomer @FirstName = N'Ali';
-     EXEC sp_SearchCustomer @FirstName = N'Mustafa', @LastName = N'Öztürk';
-     EXEC sp_SearchCustomer;                       -- all customers
+     EXEC dbo.sp_SearchCustomer @LastName  = N'Öz';
+     EXEC dbo.sp_SearchCustomer @FirstName = N'Ali';
+     EXEC dbo.sp_SearchCustomer @FirstName = N'Mustafa', @LastName = N'Öztürk';
+     EXEC dbo.sp_SearchCustomer;                       -- all customers
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE sp_SearchCustomer
+CREATE OR ALTER PROCEDURE dbo.sp_SearchCustomer
     @FirstName NVARCHAR(50) = NULL,
     @LastName  NVARCHAR(50) = NULL
 AS
@@ -50,10 +50,10 @@ BEGIN
         v.ModelYear,
         s.SalePrice,
         s.PaymentType
-    FROM      Customers AS c
-    LEFT JOIN Sales     AS s ON s.CustomerID = c.CustomerID
-    LEFT JOIN Vehicles  AS v ON v.VehicleID  = s.VehicleID
-    LEFT JOIN Brands    AS b ON b.BrandID    = v.BrandID
+    FROM      dbo.Customers AS c
+    LEFT JOIN dbo.Sales     AS s ON s.CustomerID = c.CustomerID
+    LEFT JOIN dbo.Vehicles  AS v ON v.VehicleID  = s.VehicleID
+    LEFT JOIN dbo.Brands    AS b ON b.BrandID    = v.BrandID
     WHERE (@FirstName IS NULL OR c.FirstName LIKE N'%' + @FirstName + N'%')
       AND (@LastName  IS NULL OR c.LastName  LIKE N'%' + @LastName  + N'%')
     ORDER BY c.LastName, c.FirstName, s.SaleDate;
@@ -72,9 +72,9 @@ GO
      on SaleDate if one is added later.
 
    Example:
-     EXEC sp_MonthlySales @Year = 2026;
+     EXEC dbo.sp_MonthlySales @Year = 2026;
    --------------------------------------------------------------------- */
-CREATE OR ALTER PROCEDURE sp_MonthlySales
+CREATE OR ALTER PROCEDURE dbo.sp_MonthlySales
     @Year INT
 AS
 BEGIN
@@ -86,8 +86,8 @@ BEGIN
         MONTH(s.SaleDate)               AS SaleMonth,
         COUNT(*)                        AS SaleCount,
         SUM(s.SalePrice)                AS TotalAmount
-    FROM Sales     AS s
-    JOIN Employees AS e ON e.EmployeeID = s.EmployeeID
+    FROM dbo.Sales     AS s
+    JOIN dbo.Employees AS e ON e.EmployeeID = s.EmployeeID
     WHERE s.SaleDate >= DATEFROMPARTS(@Year, 1, 1)
       AND s.SaleDate <  DATEFROMPARTS(@Year + 1, 1, 1)
     GROUP BY e.EmployeeID, e.FirstName, e.LastName, MONTH(s.SaleDate)

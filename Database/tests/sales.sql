@@ -17,13 +17,13 @@ GO
 SET NOCOUNT ON;
 
 -- Test inputs (read once, before any test changes data)
-DECLARE @VehicleID  INT = (SELECT TOP 1 VehicleID  FROM Vehicles  WHERE Status = 'InStock'    ORDER BY VehicleID);
-DECLARE @SalesEmpID INT = (SELECT TOP 1 EmployeeID FROM Employees WHERE Position = 'Sales'      ORDER BY EmployeeID);
-DECLARE @TechEmpID  INT = (SELECT TOP 1 EmployeeID FROM Employees WHERE Position = 'Technician' ORDER BY EmployeeID);
-DECLARE @HasSaleID  INT = (SELECT TOP 1 CustomerID FROM Sales ORDER BY CustomerID);
-DECLARE @FreeCustID INT = (SELECT TOP 1 c.CustomerID FROM Customers c
-                           WHERE NOT EXISTS (SELECT 1 FROM Sales s          WHERE s.CustomerID = c.CustomerID)
-                             AND NOT EXISTS (SELECT 1 FROM ServiceRecords r WHERE r.CustomerID = c.CustomerID)
+DECLARE @VehicleID  INT = (SELECT TOP 1 VehicleID  FROM dbo.Vehicles  WHERE Status = 'InStock'    ORDER BY VehicleID);
+DECLARE @SalesEmpID INT = (SELECT TOP 1 EmployeeID FROM dbo.Employees WHERE Position = 'Sales'      ORDER BY EmployeeID);
+DECLARE @TechEmpID  INT = (SELECT TOP 1 EmployeeID FROM dbo.Employees WHERE Position = 'Technician' ORDER BY EmployeeID);
+DECLARE @HasSaleID  INT = (SELECT TOP 1 CustomerID FROM dbo.Sales ORDER BY CustomerID);
+DECLARE @FreeCustID INT = (SELECT TOP 1 c.CustomerID FROM dbo.Customers c
+                           WHERE NOT EXISTS (SELECT 1 FROM dbo.Sales s          WHERE s.CustomerID = c.CustomerID)
+                             AND NOT EXISTS (SELECT 1 FROM dbo.ServiceRecords r WHERE r.CustomerID = c.CustomerID)
                            ORDER BY c.CustomerID DESC);
 
 
@@ -31,16 +31,16 @@ DECLARE @FreeCustID INT = (SELECT TOP 1 c.CustomerID FROM Customers c
 BEGIN TRANSACTION;
 
     PRINT N'TEST 1: A new sale should mark the vehicle as Sold (trg_Sales_Insert)';
-    SELECT 'TEST 1 - BEFORE' AS Step, VehicleID, Model, Status FROM Vehicles WHERE VehicleID = @VehicleID;
+    SELECT 'TEST 1 - BEFORE' AS Step, VehicleID, Model, Status FROM dbo.Vehicles WHERE VehicleID = @VehicleID;
 
-    INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
+    INSERT INTO dbo.Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
     VALUES (@FreeCustID, @VehicleID, @SalesEmpID, 1000000.00, N'Cash');
 
-    SELECT 'TEST 1 - AFTER'  AS Step, VehicleID, Model, Status FROM Vehicles WHERE VehicleID = @VehicleID;
+    SELECT 'TEST 1 - AFTER'  AS Step, VehicleID, Model, Status FROM dbo.Vehicles WHERE VehicleID = @VehicleID;
 
     PRINT N'TEST 2: The same vehicle cannot be sold twice (UQ_Sales_VehicleID)';
     BEGIN TRY
-        INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
+        INSERT INTO dbo.Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
         VALUES (@HasSaleID, @VehicleID, @SalesEmpID, 1000000.00, N'Cash');
         PRINT N'   FAILED: the second sale was accepted!';
     END TRY
@@ -56,7 +56,7 @@ BEGIN TRANSACTION;
 
     PRINT N'TEST 3: A customer with a sale cannot be deleted';
     BEGIN TRY
-        DELETE FROM Customers WHERE CustomerID = @HasSaleID;
+        DELETE FROM dbo.Customers WHERE CustomerID = @HasSaleID;
         PRINT N'   FAILED: the customer was deleted!';
     END TRY
     BEGIN CATCH
@@ -66,20 +66,20 @@ BEGIN TRANSACTION;
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 
 SELECT 'TEST 3 - customer still exists' AS Step, CustomerID, FirstName, LastName
-FROM Customers WHERE CustomerID = @HasSaleID;
+FROM dbo.Customers WHERE CustomerID = @HasSaleID;
 
 
 /* ---------- TEST 4: customer without sale/service -> archived, then deleted ---------- */
 BEGIN TRANSACTION;
 
     PRINT N'TEST 4: A deleted customer without sales should be archived';
-    DELETE FROM Customers WHERE CustomerID = @FreeCustID;
+    DELETE FROM dbo.Customers WHERE CustomerID = @FreeCustID;
 
     SELECT 'TEST 4 - rows left in Customers (expect 0)' AS Step, COUNT(*) AS RowsLeft
-    FROM Customers WHERE CustomerID = @FreeCustID;
+    FROM dbo.Customers WHERE CustomerID = @FreeCustID;
 
     SELECT 'TEST 4 - archive row' AS Step, *
-    FROM DeletedCustomerRecords WHERE CustomerID = @FreeCustID;
+    FROM dbo.DeletedCustomerRecords WHERE CustomerID = @FreeCustID;
 
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 
@@ -89,7 +89,7 @@ BEGIN TRANSACTION;
 
     PRINT N'TEST 5: A technician cannot make a sale';
     BEGIN TRY
-        INSERT INTO Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
+        INSERT INTO dbo.Sales (CustomerID, VehicleID, EmployeeID, SalePrice, PaymentType)
         VALUES (@FreeCustID, @VehicleID, @TechEmpID, 1000000.00, N'Cash');
         PRINT N'   FAILED: the technician made a sale!';
     END TRY
@@ -100,15 +100,15 @@ BEGIN TRANSACTION;
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 
 SELECT 'TEST 5 - vehicle still InStock' AS Step, VehicleID, Model, Status
-FROM Vehicles WHERE VehicleID = @VehicleID;
+FROM dbo.Vehicles WHERE VehicleID = @VehicleID;
 
 
 /* ---------- REPORTS (read only, no transaction needed) ---------- */
 PRINT N'REPORT 2: sp_SearchCustomer (last name contains "Öz")';
-EXEC sp_SearchCustomer @LastName = N'Öz';
+EXEC dbo.sp_SearchCustomer @LastName = N'Öz';
 
 PRINT N'REPORT 3: sp_MonthlySales 2026';
-EXEC sp_MonthlySales @Year = 2026;
+EXEC dbo.sp_MonthlySales @Year = 2026;
 
 PRINT N'Done. All test changes were rolled back (ROLLBACK).';
 GO

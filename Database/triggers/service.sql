@@ -7,7 +7,7 @@ GO
 -- Automatically decreases stock after INSERT
 -- ==========================================
 
-CREATE OR ALTER TRIGGER trg_ServiceParts_Insert
+CREATE OR ALTER TRIGGER dbo.trg_ServiceParts_Insert
 ON dbo.ServiceParts
 AFTER INSERT
 AS
@@ -30,7 +30,7 @@ BEGIN
         WHERE p.StockQty < i.TotalQuantity
     )
     BEGIN
-        RAISERROR('Yeterli stok yok', 16, 1);
+        RAISERROR(N'Not enough stock for this part.', 16, 1);
 
         ROLLBACK TRANSACTION;
 

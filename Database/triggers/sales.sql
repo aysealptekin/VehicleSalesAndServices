@@ -18,8 +18,8 @@ GO
       If not: error + ROLLBACK (the new sale rows are removed).
    2) The sold vehicles get Status = 'Sold'.
    --------------------------------------------------------------------- */
-CREATE OR ALTER TRIGGER trg_Sales_Insert
-ON Sales
+CREATE OR ALTER TRIGGER dbo.trg_Sales_Insert
+ON dbo.Sales
 FOR INSERT
 AS
 BEGIN
@@ -29,7 +29,7 @@ BEGIN
     IF EXISTS (
         SELECT 1
         FROM inserted AS i
-        JOIN Employees AS e ON e.EmployeeID = i.EmployeeID
+        JOIN dbo.Employees AS e ON e.EmployeeID = i.EmployeeID
         WHERE e.Position <> 'Sales'
     )
     BEGIN
@@ -41,7 +41,7 @@ BEGIN
     -- 2) Mark sold vehicles
     UPDATE v
     SET    v.Status = 'Sold'
-    FROM   Vehicles AS v
+    FROM   dbo.Vehicles AS v
     JOIN   inserted AS i ON i.VehicleID = v.VehicleID;
 END;
 GO
@@ -58,8 +58,8 @@ GO
    DeletedBy: the application user if the C# app set it with
    sp_set_session_context 'AppUser', otherwise the SQL login name.
    --------------------------------------------------------------------- */
-CREATE OR ALTER TRIGGER trg_Customers_Delete
-ON Customers
+CREATE OR ALTER TRIGGER dbo.trg_Customers_Delete
+ON dbo.Customers
 INSTEAD OF DELETE
 AS
 BEGIN
@@ -69,7 +69,7 @@ BEGIN
     IF EXISTS (
         SELECT 1
         FROM deleted AS d
-        JOIN Sales AS s ON s.CustomerID = d.CustomerID
+        JOIN dbo.Sales AS s ON s.CustomerID = d.CustomerID
     )
     BEGIN
         RAISERROR(N'A customer with a sale cannot be deleted.', 16, 1);
@@ -80,7 +80,7 @@ BEGIN
     IF EXISTS (
         SELECT 1
         FROM deleted AS d
-        JOIN ServiceRecords AS sr ON sr.CustomerID = d.CustomerID
+        JOIN dbo.ServiceRecords AS sr ON sr.CustomerID = d.CustomerID
     )
     BEGIN
         RAISERROR(N'A customer with a service record cannot be deleted.', 16, 1);
@@ -88,7 +88,7 @@ BEGIN
     END;
 
     -- 3a) Archive
-    INSERT INTO DeletedCustomerRecords
+    INSERT INTO dbo.DeletedCustomerRecords
         (CustomerID, FirstName, LastName, Phone, Email, City, DeletedBy)
     SELECT
         d.CustomerID, d.FirstName, d.LastName, d.Phone, d.Email, d.City,
@@ -97,7 +97,7 @@ BEGIN
 
     -- 3b) Real delete
     DELETE c
-    FROM Customers AS c
+    FROM dbo.Customers AS c
     JOIN deleted   AS d ON d.CustomerID = c.CustomerID;
 END;
 GO
