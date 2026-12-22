@@ -1,3 +1,8 @@
+-- The filtered index UX_Users_EmployeeID needs these settings ON.
+-- SSMS turns them on by default, sqlcmd does not.
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
 
 IF DB_ID(N'VehicleSalesAndServices') IS NULL
 BEGIN

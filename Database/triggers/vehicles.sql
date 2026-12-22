@@ -39,10 +39,17 @@ BEGIN
         RAISERROR(N'A sold vehicle cannot be deleted.', 16, 1);
         RETURN;
     END;
+        -- Block the delete if any of the vehicles has service records
+    IF EXISTS (SELECT 1 FROM dbo.ServiceRecords r JOIN deleted d ON d.VehicleID = r.VehicleID)
+    BEGIN
+        RAISERROR(N'A vehicle with service records cannot be deleted.', 16, 1);
+        RETURN;
+    END;
 
     -- 1) Copy to the archive first
     INSERT INTO dbo.DeletedVehicleRecords (VehicleID, VIN, Model, ListPrice, DeletedBy)
-    SELECT VehicleID, VIN, Model, ListPrice, SUSER_SNAME()
+        SELECT VehicleID, VIN, Model, ListPrice,
+           COALESCE(CONVERT(NVARCHAR(128), SESSION_CONTEXT(N'AppUser')), SUSER_SNAME())
     FROM deleted;
 
     -- 2) Then really delete (INSTEAD OF: we must do the delete ourselves)
