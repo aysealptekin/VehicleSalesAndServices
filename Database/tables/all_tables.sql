@@ -282,3 +282,24 @@ BEGIN
     );
 END;
 GO
+
+-- Archive of deleted sales (filled by trg_Sales_Delete).
+-- No foreign keys on purpose: the original sale row no longer exists.
+IF OBJECT_ID(N'dbo.DeletedSalesRecords', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.DeletedSalesRecords
+    (
+        LogID       INT            IDENTITY(1,1) NOT NULL,
+        SaleID      INT            NOT NULL,
+        CustomerID  INT            NOT NULL,
+        VehicleID   INT            NOT NULL,
+        EmployeeID  INT            NOT NULL,
+        SaleDate    DATETIME       NOT NULL,
+        SalePrice   DECIMAL(12,2)  NOT NULL,
+        PaymentType NVARCHAR(20)   NOT NULL,
+        DeletedAt   DATETIME       NOT NULL CONSTRAINT DF_DeletedSalesRecords_DeletedAt DEFAULT (GETDATE()),
+        DeletedBy   NVARCHAR(128)  NULL CONSTRAINT DF_DeletedSalesRecords_DeletedBy DEFAULT (SUSER_SNAME()),
+        CONSTRAINT PK_DeletedSalesRecords PRIMARY KEY (LogID)
+    );
+END;
+GO

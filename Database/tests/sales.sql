@@ -103,6 +103,49 @@ SELECT 'TEST 5 - vehicle still InStock' AS Step, VehicleID, Model, Status
 FROM dbo.Vehicles WHERE VehicleID = @VehicleID;
 
 
+/* ---------- TEST 6: deleted sale -> archived, vehicle back to InStock ---------- */
+DECLARE @FreeSaleID INT = (SELECT TOP 1 s.SaleID FROM dbo.Sales s
+                           WHERE NOT EXISTS (SELECT 1 FROM dbo.ServiceRecords r WHERE r.VehicleID = s.VehicleID)
+                           ORDER BY s.SaleID DESC);
+DECLARE @SoldVehID  INT = (SELECT VehicleID FROM dbo.Sales WHERE SaleID = @FreeSaleID);
+
+BEGIN TRANSACTION;
+
+    PRINT N'TEST 6: A deleted sale should be archived and its vehicle should be InStock again (trg_Sales_Delete)';
+    DELETE FROM dbo.Sales WHERE SaleID = @FreeSaleID;
+
+    SELECT 'TEST 6 - vehicle (expect InStock)' AS Step, VehicleID, Model, Status
+    FROM dbo.Vehicles WHERE VehicleID = @SoldVehID;
+
+    SELECT 'TEST 6 - archive row' AS Step, *
+    FROM dbo.DeletedSalesRecords WHERE SaleID = @FreeSaleID;
+
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+
+/* ---------- TEST 7: sale of a serviced vehicle cannot be deleted ---------- */
+DECLARE @ServicedSaleID INT = (SELECT TOP 1 s.SaleID FROM dbo.Sales s
+                               JOIN dbo.ServiceRecords r ON r.VehicleID = s.VehicleID
+                                                        AND r.CustomerID = s.CustomerID
+                               ORDER BY s.SaleID);
+
+BEGIN TRANSACTION;
+
+    PRINT N'TEST 7: The sale of a serviced vehicle cannot be deleted';
+    IF @ServicedSaleID IS NULL
+        PRINT N'   SKIPPED: no serviced vehicle (run data/service_records.sql first)';
+    ELSE
+    BEGIN TRY
+        DELETE FROM dbo.Sales WHERE SaleID = @ServicedSaleID;
+        PRINT N'   FAILED: the sale was deleted!';
+    END TRY
+    BEGIN CATCH
+        PRINT N'   PASSED, expected error: ' + ERROR_MESSAGE();
+    END CATCH;
+
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+
+
 /* ---------- REPORTS (read only, no transaction needed) ---------- */
 PRINT N'REPORT 2: sp_SearchCustomer (last name contains "Öz")';
 EXEC dbo.sp_SearchCustomer @LastName = N'Öz';

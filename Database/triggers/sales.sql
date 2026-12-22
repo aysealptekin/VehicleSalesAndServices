@@ -2,11 +2,65 @@
    MODULE  : Sales (Customers + Sales)
    FILE    : Database/triggers/sales.sql
    TRIGGERS: trg_Sales_Insert      (FOR INSERT)
+             trg_Sales_Delete      (INSTEAD OF DELETE)
              trg_Customers_Delete  (INSTEAD OF DELETE)
-   DEPENDS : Vehicles, Employees, ServiceRecords tables
+   DEPENDS : Vehicles, Employees, ServiceRecords, DeletedSalesRecords tables
    ===================================================================== */
 
 USE VehicleSalesAndServices;
+GO
+
+
+/* ---------------------------------------------------------------------
+   trg_Sales_Delete  (INSTEAD OF DELETE)
+   Without this trigger a deleted sale left its vehicle as 'Sold', and
+   frmSales lists only 'InStock' vehicles: the car was lost for good.
+   'deleted' = the sale rows someone wants to delete.
+   1) The vehicle was serviced after the sale -> error, nothing deleted.
+      (The service record belongs to this customer; selling the car
+      again would leave someone else's history on it.)
+   2) Otherwise: copy to DeletedSalesRecords, delete the sale, and put
+      the vehicle back to 'InStock' so it can be sold again.
+   DeletedBy: same rule as trg_Customers_Delete.
+   --------------------------------------------------------------------- */
+CREATE OR ALTER TRIGGER dbo.trg_Sales_Delete
+ON dbo.Sales
+INSTEAD OF DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- 1) A serviced vehicle's sale cannot be deleted
+    IF EXISTS (
+        SELECT 1
+        FROM deleted AS d
+        JOIN dbo.ServiceRecords AS sr ON sr.VehicleID  = d.VehicleID
+                                     AND sr.CustomerID = d.CustomerID
+    )
+    BEGIN
+        RAISERROR(N'A sale cannot be deleted after the vehicle was serviced.', 16, 1);
+        RETURN;
+    END;
+
+    -- 2a) Archive
+    INSERT INTO dbo.DeletedSalesRecords
+        (SaleID, CustomerID, VehicleID, EmployeeID, SaleDate, SalePrice, PaymentType, DeletedBy)
+    SELECT
+        d.SaleID, d.CustomerID, d.VehicleID, d.EmployeeID, d.SaleDate, d.SalePrice, d.PaymentType,
+        ISNULL(CAST(SESSION_CONTEXT(N'AppUser') AS NVARCHAR(128)), SUSER_SNAME())
+    FROM deleted AS d;
+
+    -- 2b) Real delete
+    DELETE s
+    FROM dbo.Sales AS s
+    JOIN deleted   AS d ON d.SaleID = s.SaleID;
+
+    -- 2c) The vehicle can be sold again
+    UPDATE v
+    SET    v.Status = 'InStock'
+    FROM   dbo.Vehicles AS v
+    JOIN   deleted      AS d ON d.VehicleID = v.VehicleID;
+END;
 GO
 
 
