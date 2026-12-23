@@ -17,13 +17,13 @@ GO
 SET NOCOUNT ON;
 
 PRINT N'TEST 1: Admin with the right password -> 1 row, every permission = 1';
-EXEC dbo.sp_Login @Username = N'Admin', @Password = N'admin123';
+EXEC dbo.sp_Login @Username = N'Admin', @PasswordHash = N'<admin123_SHA256_HEX>';
 
 PRINT N'TEST 2: Wrong password -> no row';
-EXEC dbo.sp_Login @Username = N'Admin', @Password = N'wrong';
+EXEC dbo.sp_Login @Username = N'Admin', @PasswordHash = N'<wrong_SHA256_HEX>';
 
 PRINT N'TEST 3: Sales user -> 1 row, CanDelete = 0';
-EXEC dbo.sp_Login @Username = N'ahmet', @Password = N'sales123';
+EXEC dbo.sp_Login @Username = N'ahmet', @PasswordHash = N'<sales123_SHA256_HEX>';
 GO
 
 
@@ -32,7 +32,7 @@ BEGIN TRANSACTION;
 
     PRINT N'TEST 4: Inactive user -> no row';
     UPDATE dbo.Users SET IsActive = 0 WHERE Username = N'can';
-    EXEC dbo.sp_Login @Username = N'can', @Password = N'tech123';
+    EXEC dbo.sp_Login @Username = N'can', @PasswordHash = N'<tech123_SHA256_HEX>';
 
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 GO
