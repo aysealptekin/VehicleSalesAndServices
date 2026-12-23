@@ -94,6 +94,12 @@
     <Compile Include="frmBackup.Designer.cs">
       <DependentUpon>frmBackup.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmDeletedRecords.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmDeletedRecords.Designer.cs">
+      <DependentUpon>frmDeletedRecords.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -117,6 +123,9 @@
     <Compile Include="SecurityHelper.cs" />
     <EmbeddedResource Include="frmBackup.resx">
       <DependentUpon>frmBackup.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmDeletedRecords.resx">
+      <DependentUpon>frmDeletedRecords.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmLogin.resx">
       <DependentUpon>frmLogin.cs</DependentUpon>
