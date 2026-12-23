@@ -27,23 +27,23 @@ GO
    --------------------------------------------------------------------- */
 CREATE OR ALTER PROCEDURE dbo.sp_Login
     @Username NVARCHAR(50),
-    @Password NVARCHAR(100)
+    @PasswordHash NVARCHAR(100)
 AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT
-        u.UserID,
-        u.EmployeeID,
-        u.Username,
-        u.Role,
-        u.CanRead,
-        u.CanInsert,
-        u.CanUpdate,
-        u.CanDelete
-    FROM dbo.Users AS u
-    WHERE u.Username = @Username
-      AND u.IsActive = 1
-      AND UPPER(u.PasswordHash) = CONVERT(NVARCHAR(64), HASHBYTES('SHA2_256', @Password), 2);
+    SELECT TOP 1
+        UserID,
+        EmployeeID,
+        Username,
+        Role,
+        CanRead,
+        CanInsert,
+        CanUpdate,
+        CanDelete
+    FROM dbo.Users
+    WHERE Username = @Username
+      AND IsActive = 1
+      AND UPPER(PasswordHash) = UPPER(@PasswordHash);
 END;
 GO
