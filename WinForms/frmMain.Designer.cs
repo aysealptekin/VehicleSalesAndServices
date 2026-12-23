@@ -66,24 +66,28 @@ namespace AracSatisServis
             this.mnuCustomers.Name = "mnuCustomers";
             this.mnuCustomers.Size = new System.Drawing.Size(92, 24);
             this.mnuCustomers.Text = "Customers";
+            this.mnuCustomers.Click += new System.EventHandler(this.mnuCustomers_Click);
             // 
             // mnuSales
             // 
             this.mnuSales.Name = "mnuSales";
             this.mnuSales.Size = new System.Drawing.Size(57, 24);
             this.mnuSales.Text = "Sales";
+            this.mnuSales.Click += new System.EventHandler(this.mnuSales_Click);
             // 
             // mnuServices
             // 
             this.mnuServices.Name = "mnuServices";
             this.mnuServices.Size = new System.Drawing.Size(76, 24);
             this.mnuServices.Text = "Services";
+            this.mnuServices.Click += new System.EventHandler(this.mnuServices_Click);
             // 
             // mnuReports
             // 
             this.mnuReports.Name = "mnuReports";
             this.mnuReports.Size = new System.Drawing.Size(78, 24);
             this.mnuReports.Text = "Reports ";
+            this.mnuReports.Click += new System.EventHandler(this.mnuReports_Click);
             // 
             // mnuSystem
             // 
@@ -92,6 +96,7 @@ namespace AracSatisServis
             this.mnuSystem.Text = "System";
             this.mnuUsers = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuBackup = new System.Windows.Forms.ToolStripMenuItem();
+            this.mnuSystem.Click += new System.EventHandler(this.mnuSystem_Click);
 
             // mnuUsers
             this.mnuUsers.Name = "mnuUsers";
