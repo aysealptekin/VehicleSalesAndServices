@@ -27,3 +27,23 @@ BEGIN
     ORDER BY b.BrandName, v.Model;
 END;
 GO
+/* sp_DeleteVehicle
+   Deletes one vehicle by ID.
+   The INSTEAD OF DELETE trigger (trg_Vehicles_Delete) does the checks and the archiving:
+   it blocks sold vehicles and vehicles with service records, and copies the deleted
+   row to DeletedVehicleRecords before the row is really removed. */
+CREATE OR ALTER PROCEDURE dbo.sp_DeleteVehicle
+    @VehicleID INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.Vehicles WHERE VehicleID = @VehicleID)
+    BEGIN
+        RAISERROR(N'Vehicle not found.', 16, 1);
+        RETURN;
+    END;
+
+    DELETE FROM dbo.Vehicles WHERE VehicleID = @VehicleID;
+END;
+GO
