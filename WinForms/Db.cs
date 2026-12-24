@@ -20,9 +20,29 @@ namespace AracSatisServis
             }
         }
 
+        private static SqlConnection OpenConnection()
+        {
+            var conn = new SqlConnection(ConnectionString);
+            conn.Open();
+            ApplyAppUserContext(conn);
+            return conn;
+        }
+
+        private static void ApplyAppUserContext(SqlConnection conn)
+        {
+            string username = CurrentUser.Username;
+
+            using (var cmd = new SqlCommand("EXEC sp_set_session_context N'AppUser', @u;", conn))
+            {
+                var param = cmd.Parameters.Add("@u", SqlDbType.NVarChar, 128);
+                param.Value = string.IsNullOrWhiteSpace(username) ? (object)DBNull.Value : username;
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public static DataTable Query(string sql, params SqlParameter[] parameters)
         {
-            using (var conn = new SqlConnection(ConnectionString))
+            using (var conn = OpenConnection())
             using (var cmd = new SqlCommand(sql, conn))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -41,7 +61,7 @@ namespace AracSatisServis
 
         public static DataTable QueryStoredProcedure(string spName, params SqlParameter[] parameters)
         {
-            using (var conn = new SqlConnection(ConnectionString))
+            using (var conn = OpenConnection())
             using (var cmd = new SqlCommand(spName, conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
@@ -62,7 +82,7 @@ namespace AracSatisServis
 
         public static int Execute(string sql, params SqlParameter[] parameters)
         {
-            using (var conn = new SqlConnection(ConnectionString))
+            using (var conn = OpenConnection())
             using (var cmd = new SqlCommand(sql, conn))
             {
                 if (parameters != null && parameters.Length > 0)
@@ -70,7 +90,6 @@ namespace AracSatisServis
                     cmd.Parameters.AddRange(parameters);
                 }
 
-                conn.Open();
                 return cmd.ExecuteNonQuery();
             }
         }
