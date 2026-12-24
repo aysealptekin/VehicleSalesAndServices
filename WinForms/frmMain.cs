@@ -56,18 +56,54 @@ namespace AracSatisServis
 
         private void mnuBrands_Click(object sender, EventArgs e) => ShowNotAddedYet("Brands");
         private void mnuEmployees_Click(object sender, EventArgs e) => ShowNotAddedYet("Employees");
-        private void mnuCustomers_Click(object sender, EventArgs e) => ShowNotAddedYet("Customers");
-        private void mnuSales_Click(object sender, EventArgs e) => ShowNotAddedYet("Sales");
+        private void mnuCustomers_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmCustomers())
+            {
+                f.ShowDialog(this);
+            }
+        }
+        private void mnuSales_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmSales())
+            {
+                f.ShowDialog(this);
+            }
+        }
         private void mnuParts_Click(object sender, EventArgs e) => ShowNotAddedYet("Parts");
         private void mnuServices_Click(object sender, EventArgs e) => ShowNotAddedYet("Service");
         private void mnuReports_Click(object sender, EventArgs e) => ShowNotAddedYet("Reports");
         private void mnuSystem_Click(object sender, EventArgs e) => ShowNotAddedYet("System");
 
         private void mnuReport1_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 1");
-        private void mnuReport2_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 2");
-        private void mnuReport3_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 3");
-        private void mnuReport4_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 4");
-        private void mnuReport5_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 5");
+        private void mnuReport2_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmReportCustomers())
+            {
+                f.ShowDialog(this);
+            }
+        }
+        private void mnuReport3_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmReportMonthlySales())
+            {
+                f.ShowDialog(this);
+            }
+        }
+        private void mnuReport4_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmReportServiceHistory())
+            {
+                f.ShowDialog(this);
+            }
+        }
+        private void mnuReport5_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmReportMonthlyService())
+            {
+                f.ShowDialog(this);
+            }
+        }
 
         private void mnuImportExport_Click(object sender, EventArgs e) => ShowNotAddedYet("Import/Export");
         private void mnuDeletedRecords_Click(object sender, EventArgs e) => ShowNotAddedYet("Deleted Records");

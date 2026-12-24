@@ -100,6 +100,12 @@
     <Compile Include="frmBrands.Designer.cs">
       <DependentUpon>frmBrands.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmCustomers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmCustomers.Designer.cs">
+      <DependentUpon>frmCustomers.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmDeletedRecords.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -117,6 +123,36 @@
     </Compile>
     <Compile Include="frmMain.Designer.cs">
       <DependentUpon>frmMain.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmReportCustomers.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmReportCustomers.Designer.cs">
+      <DependentUpon>frmReportCustomers.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmReportMonthlySales.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmReportMonthlySales.Designer.cs">
+      <DependentUpon>frmReportMonthlySales.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmReportServiceHistory.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmReportServiceHistory.Designer.cs">
+      <DependentUpon>frmReportServiceHistory.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmReportMonthlyService.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmReportMonthlyService.Designer.cs">
+      <DependentUpon>frmReportMonthlyService.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmSales.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmSales.Designer.cs">
+      <DependentUpon>frmSales.cs</DependentUpon>
     </Compile>
     <Compile Include="frmUsers.cs">
       <SubType>Form</SubType>
