@@ -31,6 +31,7 @@ namespace AracSatisServis
             this.lblPaymentType = new System.Windows.Forms.Label();
             this.cmbPaymentType = new System.Windows.Forms.ComboBox();
             this.btnAdd = new System.Windows.Forms.Button();
+            this.btnUpdate = new System.Windows.Forms.Button();
             this.btnDelete = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvSales)).BeginInit();
@@ -159,19 +160,28 @@ namespace AracSatisServis
             // 
             // btnAdd
             // 
-            this.btnAdd.Location = new System.Drawing.Point(528, 474);
+            this.btnAdd.Location = new System.Drawing.Point(403, 474);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(110, 30);
             this.btnAdd.TabIndex = 13;
             this.btnAdd.Text = "Add";
             this.btnAdd.UseVisualStyleBackColor = true;
             // 
+            // btnUpdate
+            // 
+            this.btnUpdate.Location = new System.Drawing.Point(528, 474);
+            this.btnUpdate.Name = "btnUpdate";
+            this.btnUpdate.Size = new System.Drawing.Size(110, 30);
+            this.btnUpdate.TabIndex = 14;
+            this.btnUpdate.Text = "Update";
+            this.btnUpdate.UseVisualStyleBackColor = true;
+            // 
             // btnDelete
             // 
             this.btnDelete.Location = new System.Drawing.Point(653, 474);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Size = new System.Drawing.Size(110, 30);
-            this.btnDelete.TabIndex = 14;
+            this.btnDelete.TabIndex = 15;
             this.btnDelete.Text = "Delete";
             this.btnDelete.UseVisualStyleBackColor = true;
             // 
@@ -180,7 +190,7 @@ namespace AracSatisServis
             this.btnClear.Location = new System.Drawing.Point(778, 474);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(110, 30);
-            this.btnClear.TabIndex = 15;
+            this.btnClear.TabIndex = 16;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
             // 
@@ -203,6 +213,7 @@ namespace AracSatisServis
             this.Controls.Add(this.lblPaymentType);
             this.Controls.Add(this.cmbPaymentType);
             this.Controls.Add(this.btnAdd);
+            this.Controls.Add(this.btnUpdate);
             this.Controls.Add(this.btnDelete);
             this.Controls.Add(this.btnClear);
             this.Name = "frmSales";
@@ -230,6 +241,7 @@ namespace AracSatisServis
         private System.Windows.Forms.Label lblPaymentType;
         private System.Windows.Forms.ComboBox cmbPaymentType;
         private System.Windows.Forms.Button btnAdd;
+        private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnClear;
     }
