@@ -33,6 +33,7 @@ namespace AracSatisServis
             this.chkActive = new System.Windows.Forms.CheckBox();
             this.btnAdd = new System.Windows.Forms.Button();
             this.btnUpdate = new System.Windows.Forms.Button();
+            this.btnDelete = new System.Windows.Forms.Button();
             this.btnClear = new System.Windows.Forms.Button();
             this.btnRefresh = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvUsers)).BeginInit();
@@ -173,7 +174,7 @@ namespace AracSatisServis
             // 
             // btnAdd
             // 
-            this.btnAdd.Location = new System.Drawing.Point(403, 432);
+            this.btnAdd.Location = new System.Drawing.Point(278, 432);
             this.btnAdd.Name = "btnAdd";
             this.btnAdd.Size = new System.Drawing.Size(110, 30);
             this.btnAdd.TabIndex = 14;
@@ -182,19 +183,28 @@ namespace AracSatisServis
             // 
             // btnUpdate
             // 
-            this.btnUpdate.Location = new System.Drawing.Point(528, 432);
+            this.btnUpdate.Location = new System.Drawing.Point(403, 432);
             this.btnUpdate.Name = "btnUpdate";
             this.btnUpdate.Size = new System.Drawing.Size(110, 30);
             this.btnUpdate.TabIndex = 15;
             this.btnUpdate.Text = "Update";
             this.btnUpdate.UseVisualStyleBackColor = true;
             // 
+            // btnDelete
+            // 
+            this.btnDelete.Location = new System.Drawing.Point(528, 432);
+            this.btnDelete.Name = "btnDelete";
+            this.btnDelete.Size = new System.Drawing.Size(110, 30);
+            this.btnDelete.TabIndex = 16;
+            this.btnDelete.Text = "Delete";
+            this.btnDelete.UseVisualStyleBackColor = true;
+            // 
             // btnClear
             // 
             this.btnClear.Location = new System.Drawing.Point(653, 432);
             this.btnClear.Name = "btnClear";
             this.btnClear.Size = new System.Drawing.Size(110, 30);
-            this.btnClear.TabIndex = 16;
+            this.btnClear.TabIndex = 17;
             this.btnClear.Text = "Clear";
             this.btnClear.UseVisualStyleBackColor = true;
             // 
@@ -203,7 +213,7 @@ namespace AracSatisServis
             this.btnRefresh.Location = new System.Drawing.Point(778, 432);
             this.btnRefresh.Name = "btnRefresh";
             this.btnRefresh.Size = new System.Drawing.Size(110, 30);
-            this.btnRefresh.TabIndex = 17;
+            this.btnRefresh.TabIndex = 18;
             this.btnRefresh.Text = "Refresh";
             this.btnRefresh.UseVisualStyleBackColor = true;
             // 
@@ -228,6 +238,7 @@ namespace AracSatisServis
             this.Controls.Add(this.chkActive);
             this.Controls.Add(this.btnAdd);
             this.Controls.Add(this.btnUpdate);
+            this.Controls.Add(this.btnDelete);
             this.Controls.Add(this.btnClear);
             this.Controls.Add(this.btnRefresh);
             this.Name = "frmUsers";
@@ -256,6 +267,7 @@ namespace AracSatisServis
         private System.Windows.Forms.CheckBox chkActive;
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.Button btnUpdate;
+        private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.Button btnRefresh;
     }

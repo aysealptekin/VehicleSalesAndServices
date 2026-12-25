@@ -18,6 +18,7 @@ namespace AracSatisServis
             dgvUsers.SelectionChanged += dgvUsers_SelectionChanged;
             btnAdd.Click += btnAdd_Click;
             btnUpdate.Click += btnUpdate_Click;
+            btnDelete.Click += btnDelete_Click;
             btnClear.Click += btnClear_Click;
             btnRefresh.Click += btnRefresh_Click;
         }
@@ -214,6 +215,41 @@ namespace AracSatisServis
 
                 MessageBox.Show("User updated.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadUsers();
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show("Database error: " + ex.Message, "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnDelete_Click(object sender, EventArgs e)
+        {
+            if (_selectedUserId == null)
+            {
+                MessageBox.Show("Select a user first.", "Info",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (_selectedUserId == CurrentUser.UserID)
+            {
+                MessageBox.Show("You cannot delete your own account.", "Warning",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (MessageBox.Show("Delete the selected user?", "Confirm",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                return;
+
+            try
+            {
+                Db.Execute("DELETE FROM dbo.Users WHERE UserID = @UserID;",
+                    new SqlParameter("@UserID", _selectedUserId.Value));
+
+                LoadUsers();
+                ClearForm();
             }
             catch (SqlException ex)
             {
