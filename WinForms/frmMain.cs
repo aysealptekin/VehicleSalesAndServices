@@ -121,7 +121,13 @@ namespace AracSatisServis
             }
         }
 
-        private void mnuImportExport_Click(object sender, EventArgs e) => ShowNotAddedYet("Import/Export");
+        private void mnuImportExport_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmImportExport())
+            {
+                f.ShowDialog(this);
+            }
+        }
         private void mnuDeletedRecords_Click(object sender, EventArgs e)
         {
             using (var f = new frmDeletedRecords())

@@ -81,6 +81,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="Microsoft.VisualBasic" />
     <Reference Include="System.Xml" />
     <Reference Include="WindowsBase" />
   </ItemGroup>
@@ -171,6 +172,12 @@
     </Compile>
     <Compile Include="frmReportVehicles.Designer.cs">
       <DependentUpon>frmReportVehicles.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmImportExport.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmImportExport.Designer.cs">
+      <DependentUpon>frmImportExport.cs</DependentUpon>
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
