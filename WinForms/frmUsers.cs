@@ -13,6 +13,13 @@ namespace AracSatisServis
         public frmUsers()
         {
             InitializeComponent();
+
+            Load += frmUsers_Load;
+            dgvUsers.SelectionChanged += dgvUsers_SelectionChanged;
+            btnAdd.Click += btnAdd_Click;
+            btnUpdate.Click += btnUpdate_Click;
+            btnClear.Click += btnClear_Click;
+            btnRefresh.Click += btnRefresh_Click;
         }
 
         private void frmUsers_Load(object sender, EventArgs e)
@@ -80,10 +87,10 @@ namespace AracSatisServis
 
         private void dgvUsers_SelectionChanged(object sender, EventArgs e)
         {
-            if (dgvUsers.CurrentRow == null || dgvUsers.CurrentRow.DataBoundItem == null)
-                return;
+            // SelectedRows is used because CurrentRow can still be the previous row here
+            if (dgvUsers.SelectedRows.Count == 0) return;
 
-            DataRowView row = (DataRowView)dgvUsers.CurrentRow.DataBoundItem;
+            DataRowView row = (DataRowView)dgvUsers.SelectedRows[0].DataBoundItem;
             _selectedUserId = Convert.ToInt32(row["UserID"]);
             _selectedPasswordHash = row["PasswordHash"]?.ToString();
 
@@ -228,6 +235,7 @@ namespace AracSatisServis
 
         private void ClearForm()
         {
+            dgvUsers.ClearSelection();
             _selectedUserId = null;
             _selectedPasswordHash = null;
             txtUsername.Clear();
