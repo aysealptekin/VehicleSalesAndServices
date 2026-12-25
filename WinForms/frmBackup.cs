@@ -20,7 +20,9 @@ namespace AracSatisServis
 
         private void frmBackup_Load(object sender, EventArgs e)
         {
-
+            // The file is written by the SQL Server service, not by this program.
+            // The service has no permission for some user folders, so a common folder is suggested.
+            txtBackupPath.Text = @"C:\Backup\VehicleSalesAndServices.bak";
         }
         private void btnBrowse_Click(object sender, EventArgs e)
         {
