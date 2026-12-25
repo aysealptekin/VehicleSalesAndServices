@@ -129,7 +129,8 @@
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.tabDeletedRecords);
             this.Name = "frmDeletedRecords";
-            this.Text = "frmDeletedRecords";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Deleted Records";
             this.Load += new System.EventHandler(this.frmDeletedRecords_Load);
             this.tabDeletedRecords.ResumeLayout(false);
             this.tabVehicles.ResumeLayout(false);
