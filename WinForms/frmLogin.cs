@@ -12,6 +12,7 @@ namespace AracSatisServis
             InitializeComponent();
             txtPassword.PasswordChar = '*';
             AcceptButton = btnLogin;
+            btnLogin.Click += btnLogin_Click;
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
