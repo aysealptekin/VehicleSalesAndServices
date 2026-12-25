@@ -52,3 +52,30 @@ BEGIN
 
 END;
 GO
+
+-- ==========================================
+-- Gives the stock back after a DELETE
+-- 'deleted' = the removed ServiceParts rows
+-- ==========================================
+
+CREATE OR ALTER TRIGGER dbo.trg_ServiceParts_Delete
+ON dbo.ServiceParts
+AFTER DELETE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- SUM + GROUP BY: the same part can be deleted from more than one service
+    UPDATE p
+    SET p.StockQty = p.StockQty + d.TotalQuantity
+    FROM dbo.Parts AS p
+    INNER JOIN
+    (
+        SELECT PartID, SUM(Quantity) AS TotalQuantity
+        FROM deleted
+        GROUP BY PartID
+    ) AS d
+        ON p.PartID = d.PartID;
+
+END;
+GO

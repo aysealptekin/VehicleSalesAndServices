@@ -1,7 +1,7 @@
 /* =====================================================================
    MODULE : Service (Person 3)
    FILE   : Database/tests/service.sql
-   PURPOSE: Shows that trg_ServiceParts_Insert and the reports work.
+   PURPOSE: Shows that the ServiceParts triggers and the reports work.
    SAFE   : Every test runs in its OWN transaction and is ROLLED BACK,
             so the database is not changed.
    Run AFTER the tables, triggers, procedures and data files.
@@ -58,6 +58,24 @@ BEGIN TRANSACTION;
 IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 
 SELECT 'TEST 2 - stock not changed' AS Step, PartID, PartName, StockQty FROM dbo.Parts WHERE PartID = @PartID;
+
+
+/* ---------- TEST 3: removing a part gives its stock back ---------- */
+BEGIN TRANSACTION;
+
+    PRINT N'TEST 3: Removing a part from a service should give the stock back (trg_ServiceParts_Delete)';
+    INSERT INTO dbo.ServiceRecords (VehicleID, CustomerID, EmployeeID, ServiceType, LaborCost)
+    VALUES (@VehicleID, @CustomerID, @TechEmpID, N'Repair', 500.00);
+    SET @ServiceID = SCOPE_IDENTITY();
+
+    INSERT INTO dbo.ServiceParts (ServiceID, PartID, Quantity, UnitPrice)
+    SELECT @ServiceID, PartID, 2, UnitPrice FROM dbo.Parts WHERE PartID = @PartID;
+    SELECT 'TEST 3 - PART USED' AS Step, PartID, PartName, StockQty FROM dbo.Parts WHERE PartID = @PartID;
+
+    DELETE FROM dbo.ServiceParts WHERE ServiceID = @ServiceID;
+    SELECT 'TEST 3 - PART REMOVED (expect 2 more)' AS Step, PartID, PartName, StockQty FROM dbo.Parts WHERE PartID = @PartID;
+
+IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
 
 
 /* ---------- REPORTS (read only) ---------- */
