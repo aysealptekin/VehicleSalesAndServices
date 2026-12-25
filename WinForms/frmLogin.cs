@@ -22,7 +22,7 @@ namespace AracSatisServis
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Kullanıcı adı ve şifre zorunludur.", "Uyarı",
+                MessageBox.Show("Username and password are required.", "Warning",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
@@ -39,7 +39,7 @@ namespace AracSatisServis
 
                 if (result.Rows.Count == 0)
                 {
-                    MessageBox.Show("Kullanıcı adı veya şifre hatalı ya da hesap pasif.", "Giriş Başarısız",
+                    MessageBox.Show("Wrong username or password, or the account is inactive.", "Login Failed",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
@@ -59,7 +59,7 @@ namespace AracSatisServis
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Giriş sırasında hata oluştu:\n" + ex.Message, "Hata",
+                MessageBox.Show("An error occurred during login:\n" + ex.Message, "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
