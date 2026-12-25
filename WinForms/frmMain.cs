@@ -88,7 +88,13 @@ namespace AracSatisServis
                 f.ShowDialog(this);
             }
         }
-        private void mnuParts_Click(object sender, EventArgs e) => ShowNotAddedYet("Parts");
+        private void mnuParts_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmParts())
+            {
+                f.ShowDialog(this);
+            }
+        }
         private void mnuServices_Click(object sender, EventArgs e) => ShowNotAddedYet("Service");
 
         private void mnuReport1_Click(object sender, EventArgs e)
