@@ -85,7 +85,13 @@ namespace AracSatisServis
         private void mnuParts_Click(object sender, EventArgs e) => ShowNotAddedYet("Parts");
         private void mnuServices_Click(object sender, EventArgs e) => ShowNotAddedYet("Service");
 
-        private void mnuReport1_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 1");
+        private void mnuReport1_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmReportVehicles())
+            {
+                f.ShowDialog(this);
+            }
+        }
         private void mnuReport2_Click(object sender, EventArgs e)
         {
             using (var f = new frmReportCustomers())
