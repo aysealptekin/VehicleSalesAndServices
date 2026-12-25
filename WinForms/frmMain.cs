@@ -16,7 +16,11 @@ namespace AracSatisServis
             mnuSystem.Visible = CurrentUser.IsAdmin;
 
             bool hasRead = CurrentUser.IsAdmin || CurrentUser.CanRead;
+            mnuBrands.Enabled = hasRead;
             mnuVehicles.Enabled = hasRead;
+            mnuEmployees.Enabled = hasRead;
+            mnuParts.Enabled = hasRead;
+            mnuImportExport.Enabled = hasRead;
             mnuCustomers.Enabled = hasRead;
             mnuSales.Enabled = hasRead;
             mnuServices.Enabled = hasRead;
@@ -54,7 +58,13 @@ namespace AracSatisServis
                 "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void mnuBrands_Click(object sender, EventArgs e) => ShowNotAddedYet("Brands");
+        private void mnuBrands_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmBrands())
+            {
+                f.ShowDialog(this);
+            }
+        }
         private void mnuEmployees_Click(object sender, EventArgs e) => ShowNotAddedYet("Employees");
         private void mnuCustomers_Click(object sender, EventArgs e)
         {
@@ -72,8 +82,6 @@ namespace AracSatisServis
         }
         private void mnuParts_Click(object sender, EventArgs e) => ShowNotAddedYet("Parts");
         private void mnuServices_Click(object sender, EventArgs e) => ShowNotAddedYet("Service");
-        private void mnuReports_Click(object sender, EventArgs e) => ShowNotAddedYet("Reports");
-        private void mnuSystem_Click(object sender, EventArgs e) => ShowNotAddedYet("System");
 
         private void mnuReport1_Click(object sender, EventArgs e) => ShowNotAddedYet("Rapor 1");
         private void mnuReport2_Click(object sender, EventArgs e)
@@ -106,7 +114,13 @@ namespace AracSatisServis
         }
 
         private void mnuImportExport_Click(object sender, EventArgs e) => ShowNotAddedYet("Import/Export");
-        private void mnuDeletedRecords_Click(object sender, EventArgs e) => ShowNotAddedYet("Deleted Records");
+        private void mnuDeletedRecords_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmDeletedRecords())
+            {
+                f.ShowDialog(this);
+            }
+        }
     }
 }
 
