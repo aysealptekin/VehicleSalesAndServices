@@ -33,8 +33,10 @@ namespace AracSatisServis
         }
         private void mnuVehicles_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Vehicles screen is owned by Member 1 and not added yet.",
-                "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using (var f = new frmVehicles())
+            {
+                f.ShowDialog(this);
+            }
         }
 
         private void mnuUsers_Click(object sender, EventArgs e)
