@@ -13,12 +13,13 @@ Database/
   data/        vehicles.sql  sales.sql  service.sql  service_records.sql  users.sql
   tests/       vehicles.sql  sales.sql  service.sql  users.sql
 WinForms/      C# Windows Forms application
+Docs/          ER diagram, database schema and project report
 ```
 
 | Module   | Owner    | Tables                                                 |
 |----------|----------|--------------------------------------------------------|
 | vehicles | Person 1 | Brands, Vehicles, PriceChangeLog, DeletedVehicleRecords |
-| sales    | Person 2 | Customers, Sales, DeletedCustomerRecords               |
+| sales    | Person 2 | Customers, Sales, DeletedCustomerRecords, DeletedSalesRecords |
 | service  | Person 3 | Employees, Parts, ServiceRecords, ServiceParts         |
 | users    | Person 4 | Users                                                  |
 
@@ -44,6 +45,24 @@ WinForms/      C# Windows Forms application
 | 3 | `sp_MonthlySales`            | sales    |
 | 4 | `sp_VehicleServiceHistory`   | service  |
 | 5 | `sp_MonthlyServiceRevenue`   | service  |
+
+## Triggers
+
+| Trigger | Type | What it does |
+|---------|------|--------------|
+| `trg_Sales_Insert` | FOR INSERT | Only Sales staff can sell; vehicle becomes Sold |
+| `trg_Sales_Delete` | INSTEAD OF DELETE | Archives the sale; vehicle becomes InStock |
+| `trg_Customers_Delete` | INSTEAD OF DELETE | Checks and archives the customer |
+| `trg_Vehicles_PriceUpdate` | FOR UPDATE | Writes price changes to PriceChangeLog |
+| `trg_Vehicles_Delete` | INSTEAD OF DELETE | Checks and archives the vehicle |
+| `trg_ServiceParts_Insert` | AFTER INSERT | Checks and decreases the stock |
+| `trg_ServiceParts_Delete` | AFTER DELETE | Gives the stock back |
+
+## Run the application
+
+1. Change the server name in `WinForms/App.config` for your computer (do not commit this change).
+2. Open `WinForms/AracSatisServis.sln` in Visual Studio and start it.
+3. `Database/data/sample_vehicles.csv` can be used to try the CSV import. One row has an existing VIN and is skipped on purpose.
 
 ## Sample logins
 
