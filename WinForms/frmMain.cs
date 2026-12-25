@@ -54,12 +54,6 @@ namespace AracSatisServis
                 f.ShowDialog(this);
             }
         }
-        private void ShowNotAddedYet(string moduleName)
-        {
-            MessageBox.Show($"{moduleName} is not added yet.",
-                "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
         private void mnuBrands_Click(object sender, EventArgs e)
         {
             using (var f = new frmBrands())
@@ -95,7 +89,13 @@ namespace AracSatisServis
                 f.ShowDialog(this);
             }
         }
-        private void mnuServices_Click(object sender, EventArgs e) => ShowNotAddedYet("Service");
+        private void mnuServices_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmService())
+            {
+                f.ShowDialog(this);
+            }
+        }
 
         private void mnuReport1_Click(object sender, EventArgs e)
         {
