@@ -67,7 +67,13 @@ namespace AracSatisServis
                 f.ShowDialog(this);
             }
         }
-        private void mnuEmployees_Click(object sender, EventArgs e) => ShowNotAddedYet("Employees");
+        private void mnuEmployees_Click(object sender, EventArgs e)
+        {
+            using (var f = new frmEmployees())
+            {
+                f.ShowDialog(this);
+            }
+        }
         private void mnuCustomers_Click(object sender, EventArgs e)
         {
             using (var f = new frmCustomers())
